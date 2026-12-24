@@ -121,9 +121,11 @@ tour.onclick=()=>{if(timer)return halt();const go=()=>{const k=(Math.round(progr
 ['wheel','touchstart','keydown'].forEach(e=>addEventListener(e,v=>{if(v.target!==tour)halt()},{passive:true}));
 secs.slice(0,-1).forEach((s,i)=>{const b=s.querySelector('.card').appendChild(document.createElement('button'));b.className='next';b.textContent='Next stop: '+secs[i+1].dataset.n;b.onclick=()=>secs[i+1].scrollIntoView()});
 const mq=matchMedia('(prefers-color-scheme: dark)');
-const isNight=()=>root.dataset.theme?root.dataset.theme==='dark':mq.matches;
+let sv;try{sv=localStorage.getItem('th')}catch(e){}
+root.dataset.theme=sv==='dark'?'dark':'light';
+const isNight=()=>root.dataset.theme==='dark';
 let paint=()=>{tod.textContent=isNight()?'Show day':'Show night'};
-tod.onclick=()=>{root.dataset.theme=isNight()?'light':'dark'};
+tod.onclick=()=>{const n=isNight()?'light':'dark';root.dataset.theme=n;try{localStorage.setItem('th',n)}catch(e){}};
 new MutationObserver(()=>paint()).observe(root,{attributes:true,attributeFilter:['data-theme']});
 mq.addEventListener('change',()=>paint());
 function progress(){const y=scrollY;let i=0;while(i<secs.length-1&&secs[i+1].offsetTop<=y)i++;
@@ -260,8 +262,8 @@ const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32
 const flies=new THREE.Points(fg,new THREE.PointsMaterial({color:0xffdd88,size:.14,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));S.add(flies);
 let night,envRT;
 paint=()=>{night=isNight();tod.textContent=night?'Show day':'Show night';
-const low=night?0x3b2a63:0xf4ae7c;U.top.value.set(night?0x070a24:0x5b86c9);U.low.value.set(low);S.fog.color.set(low);
-hemi.intensity=night?.35:.7;hemi.color.set(night?0x7c78d8:0xffe4c0);sun.intensity=night?.7:2.1;sun.color.set(night?0x9fb4ff:0xffc27a);
+const low=night?0x3b2a63:0xf4ae7c;U.top.value.set(night?0x101650:0x5b86c9);U.low.value.set(low);S.fog.color.set(low);
+hemi.intensity=night?.6:.7;hemi.color.set(night?0x7c78d8:0xffe4c0);sun.intensity=night?1.2:2.1;sun.color.set(night?0x9fb4ff:0xffc27a);
 orb.material.color.set(night?0xdfe6ff:0xfff0c0);stars.visible=night;beam.intensity=night?2:.4;hm.opacity=night?1:.4;flies.material.opacity=night?.9:.35;
 try{if(envRT)envRT.dispose();envRT=pm.fromScene(envS);S.environment=envRT.texture}catch(e){}};
 paint();
@@ -279,7 +281,7 @@ const a=still?0:Math.max(0,1-ms/3000),K=k*(1+a*a*.9);C.position.set(8-13*K+px*3+
 rv.position.z=z+4;wh.forEach(w=>w.rotation.x-=(cur-old)*GAP*2);lid.rotation.y=t*2;
 sun.position.set(-18,26,z+14);sun.target.position.set(4,0,z);orb.position.set(140,night?48:30,z-190);dome.position.copy(C.position);stars.position.z=z;city.position.z=z;flies.position.set(Math.sin(t*.3)*.6,Math.sin(t*.7)*.3,z);
 anim.forEach(f=>f(t));R.render(S,C)})();
-}catch(e){console.warn('3D view unavailable',e)}
+}catch(e){console.warn('3D view unavailable',e);const cv=document.querySelector('canvas');if(cv)cv.remove();document.body.style.background=isNight()?'linear-gradient(#101650,#3b2a63)':'linear-gradient(#5b86c9,#f4ae7c)';document.body.style.backgroundAttachment='fixed'}
 </script>
 </body>
 </html>
